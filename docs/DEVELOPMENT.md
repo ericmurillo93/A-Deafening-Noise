@@ -851,6 +851,18 @@ cannot be reconstructed; equal or unavailable dates retain catalog order.
 Migration `20260928170000_suggestion_review_order.sql` was verified in staging
 and applied to production on 28 September 2026. No new table or provider call is required.
 
+On 27 November 2026, `20261127120000_restore_suggestion_review_dates.sql`
+restored these dates after the artwork migration had replaced the snapshot without
+them. It retains both `artistImages` and `suggestionReviewDates`, scoped to the
+caller. The regression reproduced in staging; review-order and persistent-artwork
+database tests passed after applying the fix. Production function and anonymous
+access restrictions verified. No concert/decision rows changed; no Netlify deploy
+is required. SQL regression assertions now explicitly reject missing/null dates.
+A private pre-change public-schema/data snapshot and original function are under
+`~/adn-backups/production-before-review-order-20261127/`; this is not a complete
+Auth/Storage backup. Staging was resumed for these checks.
+
+
 Terms and Privacy show the full English or Spanish text, never both at once.
 Profile/login links pass the current language; direct links fall back to the
 saved interface language and then the browser language. This does not change the

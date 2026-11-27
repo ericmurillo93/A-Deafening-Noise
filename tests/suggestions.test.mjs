@@ -12,6 +12,9 @@ const items = [{ id: 'old', date: '01/01/2030' }, { id: 'new', date: '01/01/2027
 const reviews = { old: { decision: 'interested', reviewedAt: '2026-09-27T12:00:00Z' }, new: { decision: 'not-interested', reviewedAt: '2026-09-28T12:00:00Z' } };
 assert.deepEqual(sortReviewedSuggestions(items, reviews).map((item) => item.id), ['new', 'old']);
 assert.equal(items[0].id, 'old');
+assert.deepEqual(sortReviewedSuggestions([...items, { id: 'unknown' }, { id: 'invalid' }], {
+  ...reviews, unknown: { decision: 'interested' }, invalid: { decision: 'not-interested', reviewedAt: 'invalid' },
+}).map((item) => item.id), ['new', 'old', 'unknown', 'invalid']);
 const first = dateSuggestions([{ ...event, id: 'source-one' }], [], '2026-10-03T12:00:00Z');
 const next = dateSuggestions([{ ...event, id: 'source-two', imageUrl: 'updated' }], first, '2026-10-04T12:00:00Z');
 assert.equal(next[0].firstSeenAt, first[0].firstSeenAt);

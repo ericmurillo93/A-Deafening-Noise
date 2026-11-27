@@ -12,13 +12,14 @@ do $$ declare snapshot jsonb; concert jsonb;
 begin
   perform public.save_dismissed_suggestions(array['first','second']);
   snapshot:=public.get_my_archive_snapshot();
-  assert (snapshot#>>'{suggestionReviewDates,dismissed,first}')::timestamptz='2025-01-01T00:00:00Z'::timestamptz, 'Existing review date changed';
-  assert (snapshot#>>'{suggestionReviewDates,dismissed,second}')::timestamptz > '2025-01-01T00:00:00Z'::timestamptz;
+  assert snapshot ? 'suggestionReviewDates' and snapshot ? 'artistImages', 'Snapshot must preserve review dates and artwork';
+  assert coalesce((snapshot#>>'{suggestionReviewDates,dismissed,first}')::timestamptz='2025-01-01T00:00:00Z'::timestamptz,false), 'Existing review date missing or changed';
+  assert coalesce((snapshot#>>'{suggestionReviewDates,dismissed,second}')::timestamptz > '2025-01-01T00:00:00Z'::timestamptz,false);
   perform public.save_dismissed_suggestions(array['second']);
   perform public.save_dismissed_suggestions(array['first','second']);
   snapshot:=public.get_my_archive_snapshot();
-  assert (snapshot#>>'{suggestionReviewDates,dismissed,first}')::timestamptz > '2025-01-01T00:00:00Z'::timestamptz, 'Re-review date not updated';
+  assert coalesce((snapshot#>>'{suggestionReviewDates,dismissed,first}')::timestamptz > '2025-01-01T00:00:00Z'::timestamptz,false), 'Re-review date not updated';
   concert:=public.upsert_my_concert('{"artist":"REVIEW AUDIT","venue":"AUDIT VENUE","city":"Barcelona","country":"ES","date":"01/01/2030","bought":false}');
-  assert public.get_my_archive_snapshot()->'suggestionReviewDates'->'concerts' ? (concert->>'concertId'), 'Interested review date missing';
+  assert coalesce(public.get_my_archive_snapshot()->'suggestionReviewDates'->'concerts' ? (concert->>'concertId'),false), 'Interested review date missing';
 end $$;
 rollback;
